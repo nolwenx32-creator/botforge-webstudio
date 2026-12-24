@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BotForge & WebStudio</title>
+  <style>
+    :root { --bg:#070910; --panel:#101524; --panel-2:#161d32; --border:rgba(139,92,246,.28); --text:#eef2ff; --muted:#94a3b8; --violet:#8b5cf6; --cyan:#22d3ee; --ok:#22c55e; --err:#ef4444; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 15% 0%,rgba(139,92,246,.18),transparent 45%),var(--bg); color:var(--text); }
+    header { padding:1.25rem 1.5rem; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; gap:1rem; justify-content:space-between; align-items:center; }
+    .brand { font-weight:800; font-size:1.2rem; } .brand span { color:var(--cyan); }
+    .bot-badge { display:none; align-items:center; gap:.6rem; background:var(--panel-2); border:1px solid var(--ok); padding:.35rem .75rem; border-radius:999px; font-size:.85rem; }
+    .bot-badge img { width:24px; height:24px; border-radius:50%; }
+    main { max-width:1180px; margin:1.5rem auto 3rem; padding:0 1.25rem; display:grid; grid-template-columns:1.1fr .9fr; gap:1.25rem; }
+    @media (max-width:920px) { main { grid-template-columns:1fr; } }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:1rem; padding:1.2rem; margin-bottom:1.25rem; }
+    h2 { margin:0 0 .9rem; font-size:1.05rem; color:var(--cyan); }
+    label { display:block; font-size:.85rem; color:var(--muted); margin:.65rem 0 .3rem; }
+    input,select { width:100%; padding:.65rem .75rem; border-radius:.6rem; border:1px solid rgba(255,255,255,.12); background:var(--panel-2); color:var(--text); font-size:.92rem; }
+    .row { display:flex; gap:.6rem; align-items:center; }
+    .features { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:.5rem; margin-top:.5rem; }
+    .feat { display:flex; align-items:center; gap:.5rem; background:var(--panel-2); border:1px solid rgba(255,255,255,.08); padding:.55rem .7rem; border-radius:.6rem; font-size:.86rem; cursor:pointer; }
+    .feat input { width:auto; margin:0; }
+    button { margin-top:.85rem; padding:.65rem 1rem; border-radius:.6rem; border:0; font-weight:700; cursor:pointer; background:linear-gradient(135deg,var(--violet),#6366f1); color:#fff; }
+    button.secondary { background:var(--panel-2); border:1px solid var(--cyan); color:var(--cyan); }
+    button.ok { background:#15803d; }
+    pre { background:#05070d; border:1px solid rgba(255,255,255,.08); border-radius:.7rem; padding:.85rem; overflow:auto; font-size:.8rem; line-height:1.45; max-height:300px; }
+    .preview-box { border:1px solid rgba(255,255,255,.12); border-radius:.85rem; padding:1.25rem; background:#090c16; }
+    .pill { display:inline-block; padding:.2rem .55rem; border-radius:999px; font-size:.75rem; }
+    .status { margin-top:.6rem; font-size:.85rem; color:var(--muted); } .status.ok { color:var(--ok); } .status.err { color:var(--err); }
+    .warn { font-size:.78rem; color:#fbbf24; margin-top:.45rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">BotForge <span>&amp; WebStudio</span></div>
+    <div id="botBadge" class="bot-badge"><img id="botAvatar" alt="Avatar bot" /><span id="botName"></span></div>
+  </header>
+  <main>
+    <section>
+      <div class="card">
+        <h2>1. Connexion &amp; Token Discord</h2>
+        <label for="projectName">Nom du projet</label>
+        <input id="projectName" value="NRadio Bot" />
+        <div class="row">
+          <div style="flex:1"><label for="appId">Application ID</label><input id="appId" placeholder="123456789012345678" /></div>
+          <div style="flex:1"><label for="guildId">Guild ID (optionnel)</label><input id="guildId" placeholder="123456789012345678" /></div>
+        </div>
+        <label for="botToken">Token du bot (non stocké dans localStorage)</label>
+        <div class="row">
+          <input id="botToken" type="password" placeholder="Colle le token du bot..." autocomplete="off" />
+          <button type="button" class="secondary" id="toggleTokenBtn" style="margin-top:0">Afficher</button>
+        </div>
+        <div class="warn">Le token est envoyé uniquement à ton backend pour vérification.</div>
+        <div class="row">
+          <button type="button" id="verifyBtn">Tester le token</button>
+          <button type="button" class="ok" id="syncBtn">Synchroniser slash</button>
+        </div>
+        <div id="tokenStatus" class="status">En attente de test.</div>
+      </div>
+      <div class="card">
+        <h2>2. Fonctionnalités du bot</h2>
+        <div class="features" id="featuresBox">
+          <label class="feat"><input type="checkbox" value="welcome" checked /> Bienvenue &amp; rôles</label>
+          <label class="feat"><input type="checkbox" value="moderation" checked /> Modération</label>
+          <label class="feat"><input type="checkbox" value="tickets" /> Tickets support</label>
+          <label class="feat"><input type="checkbox" value="levels" /> Niveaux &amp; XP</label>
+          <label class="feat"><input type="checkbox" value="polls" /> Sondages</label>
+          <label class="feat"><input type="checkbox" value="fun" /> Mini-jeux fun</label>
+          <label class="feat"><input type="checkbox" value="radio" checked /> Statut webradio</label>
+        </div>
+        <label for="runtime">Runtime</label>
+        <select id="runtime">
+          <option value="node">Node.js (discord.js v14)</option>
+          <option value="python">Python (discord.py)</option>
+        </select>
+        <button type="button" id="genBtn">Mettre à jour tutoriel &amp; code</button>
+      </div>
+      <div class="card">
+        <h2>3. Générateur de site Discord</h2>
+        <label for="serverName">Nom du serveur</label>
+        <input id="serverName" value="Communauté NRadio" />
+        <label for="tagline">Accroche</label>
+        <input id="tagline" value="Musique, gaming, tournois et entraide tous les soirs." />
+        <label for="inviteUrl">Lien d'invitation</label>
+        <input id="inviteUrl" value="https://discord.gg/exemple" />
+        <label for="accent">Couleur néon</label>
+        <input id="accent" type="color" value="#8b5cf6" style="height:42px;padding:.25rem" />
+        <div class="row">
+          <button type="button" id="previewSiteBtn">Actualiser l'aperçu</button>
+          <button type="button" class="secondary" id="exportZipBtn">Télécharger (.zip)</button>
+        </div>
+      </div>
+    </section>
+    <section>
+      <div class="card">
+        <h2>Tutoriel &amp; code généré</h2>
+        <button type="button" class="secondary" id="copyCodeBtn" style="margin-top:0">Copier le code</button>
+        <pre id="tutorialOut"></pre>
+      </div>
+      <div class="card">
+        <h2>Aperçu du site vitrine</h2>
+        <div id="sitePreview" class="preview-box"></div>
+      </div>
+      <div class="card">
+        <h2>Logs &amp; diagnostic</h2>
+        <pre id="logsOut">[Prêt] Aucune erreur.</pre>
+      </div>
+    </section>
+  </main>
+  <script>
+    // 3A. Helpers & rendu local
+    const $ = (id) => document.getElementById(id);
+    const escapeText = (v) => String(v || '').replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const log = (msg) => { $('logsOut').textContent = `[${new Date().toLocaleTimeString('fr-FR')}] ${msg}\n` + $('logsOut').textContent; };
+    const getFeatures = () => [...document.querySelectorAll('#featuresBox input:checked')].map((el) => el.value);
+
+    function renderTutorial() {
+      const name = $('projectName').value.trim() || 'DiscordBot';
+      const runtime = $('runtime').value;
+      const features = getFeatures();
+      const code = runtime === 'node'
+        ? `// index.js (discord.js v14)\nimport { Client, GatewayIntentBits } from 'discord.js';\nconst client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent] });\nclient.once('ready', () => console.log('Connecté: ' + client.user.tag));\nclient.login(process.env.DISCORD_TOKEN);`
+        : `# bot.py (discord.py)\nimport os, discord\nfrom discord.ext import commands\nintents = discord.Intents.default(); intents.message_content = True\nbot = commands.Bot(command_prefix='!', intents=intents)\nbot.run(os.environ['DISCORD_TOKEN'])`;
+      $('tutorialOut').textContent = `${name} — Modules: ${features.join(', ') || 'ping'}\n\n${code}`;
+    }
+
+    function renderSitePreview() {
+      const accent = $('accent').value;
+      $('sitePreview').innerHTML = `
+        <span class="pill" style="border:1px solid ${accent};color:${accent}">Serveur Discord</span>
+        <h3 style="margin:.6rem 0 .25rem;font-size:1.4rem">${escapeText($('serverName').value || 'Mon Serveur')}</h3>
+        <p style="margin:0 0 .85rem;color:#94a3b8">${escapeText($('tagline').value || '')}</p>
+        <div style="font-size:.85rem;color:#cbd5e1">Modules : ${escapeText(getFeatures().join(' · ') || 'Aucun')}</div>
+      `;
+    }
+
+    // 3B. Appels backend (token, slash, zip)
+    $('toggleTokenBtn').addEventListener('click', () => {
+      const input = $('botToken');
+      input.type = input.type === 'password' ? 'text' : 'password';
+      $('toggleTokenBtn').textContent = input.type === 'password' ? 'Afficher' : 'Masquer';
+    });
+
+    $('verifyBtn').addEventListener('click', async () => {
+      $('tokenStatus').className = 'status';
+      $('tokenStatus').textContent = 'Vérification...';
+      const res = await fetch('/api/discord/verify-token', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: $('botToken').value.trim() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.valid) {
+        $('tokenStatus').className = 'status err';
+        $('tokenStatus').textContent = data.message || 'Token invalide.';
+        $('botBadge').style.display = 'none';
+        return log(`Échec token (${data.code || res.status})`);
+      }
+      $('tokenStatus').className = 'status ok';
+      $('tokenStatus').textContent = `Valide — ${data.bot.username}`;
+      $('botAvatar').src = data.bot.avatarUrl;
+      $('botName').textContent = data.bot.username;
+      $('botBadge').style.display = 'flex';
+      log(`Bot vérifié : ${data.bot.username}`);
+    });
+
+    $('syncBtn').addEventListener('click', async () => {
+      const res = await fetch('/api/discord/sync-commands', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: $('botToken').value.trim(), applicationId: $('appId').value.trim(), guildId: $('guildId').value.trim(), features: getFeatures() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      log(res.ok && data.ok ? `Sync OK (${data.scope}) : ${data.commands.join(', ')}` : `Sync KO : ${data.message || res.status}`);
+    });
+
+    $('exportZipBtn').addEventListener('click', async () => {
+      const res = await fetch('/api/site/export', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ serverName: $('serverName').value, tagline: $('tagline').value, inviteUrl: $('inviteUrl').value, accent: $('accent').value, features: getFeatures() }),
+      });
+      if (!res.ok) return log(`Export ZIP KO (${res.status})`);
+      const url = URL.createObjectURL(await res.blob());
+      const a = Object.assign(document.createElement('a'), { href: url, download: 'discord-site-export.zip' });
+      a.click(); URL.revokeObjectURL(url);
+      log('ZIP téléchargé.');
+    });
+
+    // 3C. Événements & initialisation
+    $('copyCodeBtn').addEventListener('click', async () => { await navigator.clipboard.writeText($('tutorialOut').textContent); log('Code copié.'); });
+    $('genBtn').addEventListener('click', () => { renderTutorial(); renderSitePreview(); });
+    $('previewSiteBtn').addEventListener('click', renderSitePreview);
+    $('featuresBox').addEventListener('change', () => { renderTutorial(); renderSitePreview(); });
+    $('runtime').addEventListener('change', renderTutorial);
+    renderTutorial(); renderSitePreview();
+  </script>
+</body>
+</html>
